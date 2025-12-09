@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Enrollment System</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#06d463;--success:#16a34a}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:linear-gradient(180deg,#071329 0%, #071a2a 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:32px}
+    .app{width:100%;max-width:1100px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    h1{margin:0;font-size:20px}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:18px}
+    nav .card{padding:12px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,select,button,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#012a31;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .list{margin-top:12px;max-height:420px;overflow:auto}
+    .item{display:flex;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);margin-bottom:8px}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .topbar{display:flex;gap:8px;align-items:center}
+    .tabs{display:flex;gap:6px;margin-bottom:12px}
+    .tab{padding:8px 10px;border-radius:8px;cursor:pointer}
+    .tab.active{background:rgba(255,255,255,0.04)}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .notice{padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(6,182,212,0.08), rgba(6,182,212,0.04));color:var(--muted);margin-bottom:12px}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Student Enrollment System</h1>
+      <div class="high">Institute: Daffodil International University</div>
+    </header>
+    <div class="grid">
+      <nav>
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active" data-view="login">Login</div>
+            <div class="tab" data-view="admin">Admin</div>
+            <div class="tab" data-view="employee">Employee</div>
+            <div class="tab" data-view="guest">Guest</div>
+          </div>
+          <div id="view-login" class="view">
+            <label>Role</label>
+            <select id="login-role"><option value="admin">Admin</option><option value="employee">Employee</option><option value="guest">Guest</option></select>
+            <label>Username</label>
+            <input id="login-username" placeholder="username (admin or employee name)" />
+            <label>Password</label>
+            <input id="login-password" type="password" placeholder="password" />
+            <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="btn-login">Login</button><button class="btn ghost" id="btn-guest">Continue as Guest</button></div>
+          </div>
+          <div id="view-admin" class="view" style="display:none">
+            <h3 class="small">Admin Controls</h3>
+            <div style="margin-bottom:8px"><button class="btn" id="open-add-employee">Add Employee</button></div>
+            <div style="margin-bottom:8px"><button class="btn" id="open-add-course">Add Course</button></div>
+            <div style="margin-bottom:8px"><button class="btn" id="process-waitlist">Process Waitlist</button></div>
+            <div style="margin-top:8px"><button class="btn ghost" id="btn-logout">Logout</button></div>
+          </div>
+          <div id="view-employee" class="view" style="display:none">
+            <h3 class="small">Employee Quick</h3>
+            <div style="margin-bottom:8px"><button class="btn" id="emp-enroll">Enroll Student</button></div>
+            <div style="margin-bottom:8px"><button class="btn" id="emp-view-wait">View Waitlist</button></div>
+            <div style="margin-top:8px"><button class="btn ghost" id="btn-logout2">Logout</button></div>
+          </div>
+          <div id="view-guest" class="view" style="display:none">
+            <h3 class="small">Guest</h3>
+            <div style="margin-bottom:8px"><button class="btn" id="guest-view-courses">View Courses</button></div>
+            <div style="margin-top:8px"><button class="btn ghost" id="btn-back-main">Back</button></div>
+          </div>
+        </div>
+      </nav>
+      <main>
+        <div class="card">
+          <div class="topbar">
+            <div style="flex:1">
+              <div class="tabs" id="main-tabs">
+                <div class="tab active" data-main="courses">Courses</div>
+                <div class="tab" data-main="employees">Employees</div>
+                <div class="tab" data-main="students">Students</div>
+                <div class="tab" data-main="waitlist">Waitlist</div>
+              </div>
+            </div>
+            <div id="status" class="muted small">Not logged in</div>
+          </div>
+          <div id="panel-courses" class="panel">
+            <h3>Available Courses</h3>
+            <div class="list" id="courses-list"></div>
+          </div>
+          <div id="panel-employees" class="panel" style="display:none">
+            <h3>Employees</h3>
+            <div style="margin-bottom:8px"><button class="btn" id="refresh-employees">Refresh</button></div>
+            <div class="list" id="employees-list"></div>
+          </div>
+          <div id="panel-students" class="panel" style="display:none">
+            <h3>Enrolled Students</h3>
+            <div class="list" id="students-list"></div>
+          </div>
+          <div id="panel-waitlist" class="panel" style="display:none">
+            <h3>Waitlisted Students</h3>
+            <div class="list" id="waitlist-list"></div>
+          </div>
+          <footer>
+            <div class="muted small">Data is stored locally in your browser (localStorage). You can export/import using buttons below.</div>
+            <div style="margin-top:8px;display:flex;gap:8px;margin-bottom:6px">
+              <button class="btn ghost" id="export-data">Export JSON</button>
+              <button class="btn ghost" id="import-data">Import JSON</button>
+              <input type="file" id="file-input" style="display:none" accept="application/json" />
+            </div>
+          </footer>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Actions</h3>
+          <div class="two-col">
+            <div>
+              <h4 class="small">Add Course</h4>
+              <label>Course name</label>
+              <input id="course-name" placeholder="e.g. C Programming" />
+              <label>Faculty</label>
+              <input id="course-faculty" placeholder="e.g. Prof. Rahman" />
+              <label>Max Enrollment</label>
+              <input id="course-max" type="number" min="1" value="30" />
+              <div style="margin-top:8px"><button class="btn" id="btn-add-course">Add Course</button></div>
+            </div>
+            <div>
+              <h4 class="small">Add Employee</h4>
+              <label>Name</label>
+              <input id="emp-name" placeholder="username" />
+              <label>ID</label>
+              <input id="emp-id" placeholder="e.g. E001" />
+              <label>Password</label>
+              <input id="emp-pass" placeholder="password" />
+              <label>Department</label>
+              <input id="emp-dept" placeholder="e.g. CSE" />
+              <div style="margin-top:8px"><button class="btn" id="btn-add-emp">Add Employee</button></div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <h4 class="small">Enroll Student</h4>
+            <div class="two-col">
+              <div>
+                <label>Student name</label>
+                <input id="stu-name" />
+                <label>Student ID</label>
+                <input id="stu-id" />
+              </div>
+              <div>
+                <label>Department</label>
+                <input id="stu-dept" />
+                <label>Course</label>
+                <select id="stu-course"></select>
+              </div>
+            </div>
+            <div style="margin-top:8px"><button class="btn" id="btn-enroll">Enroll</button></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    const LS = {
+      COURSES: 'se_courses',
+      EMPLOYEES: 'se_employees',
+      STUDENTS: 'se_students',
+      WAITLIST: 'se_waitlist'
+    };
+    const ADMIN_USER = {name: 'admin', pass: '123'};
+    function load(key){try{return JSON.parse(localStorage.getItem(key))||[];}catch(e){return []}}
+    function save(key,data){localStorage.setItem(key, JSON.stringify(data))}
+    if(!load(LS.COURSES).length){
+      save(LS.COURSES, [
+        {name:'C Programming', courseFaculty:'Prof. X', maxEnrollment:30, currentEnrollment:0},
+        {name:'Data Structures', courseFaculty:'Dr. Y', maxEnrollment:25, currentEnrollment:0}
+      ]);
+    }
+    if(!load(LS.EMPLOYEES).length){
+      save(LS.EMPLOYEES, [
+        {name:'alice', id:'E001', pass:'alice123', dept:'CSE'},
+        {name:'bob', id:'E002', pass:'bob123', dept:'EEE'}
+      ]);
+    }
+    const status = document.getElementById('status');
+    const coursesList = document.getElementById('courses-list');
+    const employeesList = document.getElementById('employees-list');
+    const studentsList = document.getElementById('students-list');
+    const waitlistList = document.getElementById('waitlist-list');
+    const stuCourse = document.getElementById('stu-course');
+    function renderCourses(){
+      const cs = load(LS.COURSES);
+      coursesList.innerHTML = cs.map(c=>`
+        <div class="item">
+          <div>
+            <div style="font-weight:600">${escapeHtml(c.name)}</div>
+            <div class="muted small">${escapeHtml(c.courseFaculty)}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">${c.currentEnrollment}/${c.maxEnrollment}</div>
+            <div style="margin-top:6px"><button class="btn ghost" onclick="deleteCourse('${escapeAttr(c.name)}')">Delete</button></div>
+          </div>
+        </div>
+      `).join('')
+      stuCourse.innerHTML = cs.map(c=>`<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+    }
+    function renderEmployees(){
+      const emps = load(LS.EMPLOYEES);
+      employeesList.innerHTML = emps.map(e=>`
+        <div class="item"><div><div style="font-weight:600">${escapeHtml(e.name)}</div><div class="muted small">${escapeHtml(e.id)} • ${escapeHtml(e.dept)}</div></div>
+        <div style="text-align:right"><button class="btn ghost" onclick="removeEmployee('${escapeAttr(e.id)}')">Remove</button></div></div>
+      `).join('')
+    }
+    function renderStudents(){
+      const s = load(LS.STUDENTS);
+      studentsList.innerHTML = s.map(x=>`<div class="item"><div><div style="font-weight:600">${escapeHtml(x.name)}</div><div class="muted small">${escapeHtml(x.id)} • ${escapeHtml(x.dept)}</div></div><div class="muted small">${escapeHtml(x.course)}</div></div>`).join('')
+    }
+    function renderWaitlist(){
+      const w = load(LS.WAITLIST);
+      waitlistList.innerHTML = w.map(x=>`<div class="item"><div><div style="font-weight:600">${escapeHtml(x.name)}</div><div class="muted small">${escapeHtml(x.id)} • ${escapeHtml(x.dept)}</div></div><div class="muted small">${escapeHtml(x.course)}</div></div>`).join('')
+    }
+    function escapeHtml(s){if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+    function escapeAttr(s){return (s||'').replaceAll("'","\'")}
+    window.deleteCourse = function(name){
+      if(!confirm('Delete course "'+name+'"?')) return;
+      let cs = load(LS.COURSES);
+      cs = cs.filter(c=>c.name!==name);
+      save(LS.COURSES, cs); renderCourses();
+      alert('Course deleted');
+    }
+    window.removeEmployee = function(id){
+      if(!confirm('Remove employee '+id+'?')) return;
+      let emps = load(LS.EMPLOYEES);
+      emps = emps.filter(e=>e.id!==id);
+      save(LS.EMPLOYEES, emps); renderEmployees();
+      alert('Employee removed');
+    }
+    document.getElementById('btn-add-course').addEventListener('click', ()=>{
+      const name = document.getElementById('course-name').value.trim();
+      const faculty = document.getElementById('course-faculty').value.trim();
+      const max = parseInt(document.getElementById('course-max').value,10)||0;
+      if(!name||!faculty||max<=0){alert('Please fill course fields correctly');return}
+      const cs = load(LS.COURSES);
+      if(cs.some(c=>c.name===name)){alert('Course already exists');return}
+      cs.push({name,courseFaculty:faculty,maxEnrollment:max,currentEnrollment:0});
+      save(LS.COURSES, cs); renderCourses(); alert('Course added');
+      document.getElementById('course-name').value='';
+    });
+    document.getElementById('btn-add-emp').addEventListener('click', ()=>{
+      const name = document.getElementById('emp-name').value.trim();
+      const id = document.getElementById('emp-id').value.trim();
+      const pass = document.getElementById('emp-pass').value.trim();
+      const dept = document.getElementById('emp-dept').value.trim();
+      if(!name||!id||!pass||!dept){alert('Fill employee fields');return}
+      const emps = load(LS.EMPLOYEES);
+      if(emps.some(e=>e.id===id||e.name===name)){alert('Employee with same id or name exists');return}
+      emps.push({name,id,pass,dept}); save(LS.EMPLOYEES, emps); renderEmployees(); alert('Employee added');
+      document.getElementById('emp-name').value='';
+    });
+    document.getElementById('btn-enroll').addEventListener('click', ()=>{
+      const name = document.getElementById('stu-name').value.trim();
+      const id = document.getElementById('stu-id').value.trim();
+      const dept = document.getElementById('stu-dept').value.trim();
+      const course = document.getElementById('stu-course').value;
+      if(!name||!id||!dept||!course){alert('Fill student information');return}
+      const cs = load(LS.COURSES);
+      const c = cs.find(x=>x.name===course);
+      if(!c){alert('Course not found');return}
+      if(c.currentEnrollment < c.maxEnrollment){
+        const studs = load(LS.STUDENTS);
+        studs.push({name,id,dept,course}); save(LS.STUDENTS, studs);
+        c.currentEnrollment++; save(LS.COURSES, cs); renderStudents(); renderCourses(); alert('Enrollment successful');
+      } else {
+        const w = load(LS.WAITLIST);
+        w.push({name,id,dept,course}); save(LS.WAITLIST, w); renderWaitlist(); alert('Course full — added to waitlist');
+      }
+      document.getElementById('stu-name').value=''; document.getElementById('stu-id').value=''; document.getElementById('stu-dept').value='';
+    });
+    document.getElementById('process-waitlist').addEventListener('click', ()=>{
+      if(!confirm('Process full waitlist now?')) return;
+      let cs = load(LS.COURSES);
+      let w = load(LS.WAITLIST);
+      let studs = load(LS.STUDENTS);
+      let processed=0;
+      const remaining = [];
+      for(const person of w){
+        const c = cs.find(x=>x.name===person.course);
+        if(c && c.currentEnrollment < c.maxEnrollment){
+          studs.push(person); c.currentEnrollment++; processed++;
+        } else {
+          remaining.push(person);
+        }
+      }
+      save(LS.STUDENTS, studs); save(LS.COURSES, cs); save(LS.WAITLIST, remaining);
+      renderStudents(); renderCourses(); renderWaitlist();
+      alert('Processed: '+processed+' students enrolled from waitlist');
+    });
+    let currentUser = null; 
+    function setStatus(){
+      if(!currentUser) status.textContent = 'Not logged in';
+      else status.textContent = `${currentUser.role.toUpperCase()} • ${currentUser.name}`;
+    }
+    document.getElementById('btn-login').addEventListener('click', ()=>{
+      const role = document.getElementById('login-role').value;
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      if(role==='admin'){
+        if(username===ADMIN_USER.name && password===ADMIN_USER.pass){
+          currentUser = {role:'admin', name:'admin'}; showView('admin'); setStatus(); alert('Admin logged in');
+        } else { alert('Invalid admin credentials'); }
+      } else if(role==='employee'){
+        const emps = load(LS.EMPLOYEES);
+        const match = emps.find(e=>e.name===username && e.pass===password);
+        if(match){ currentUser = {role:'employee', name:match.name}; showView('employee'); setStatus(); alert('Employee logged in'); }
+        else alert('Invalid employee credentials');
+      } else {
+        currentUser = {role:'guest', name:'guest'}; showView('guest'); setStatus();
+      }
+    });
+    document.getElementById('btn-guest').addEventListener('click', ()=>{ currentUser = {role:'guest', name:'guest'}; showView('guest'); setStatus(); });
+    document.getElementById('btn-logout').addEventListener('click', ()=>{ currentUser=null; showView('login'); setStatus(); });
+    document.getElementById('btn-logout2').addEventListener('click', ()=>{ currentUser=null; showView('login'); setStatus(); });
+    document.getElementById('open-add-employee').addEventListener('click', ()=>{ document.querySelector('input#emp-name').focus(); showMain('employees'); });
+    document.getElementById('open-add-course').addEventListener('click', ()=>{ document.querySelector('input#course-name').focus(); showMain('courses'); });
+    document.getElementById('emp-enroll').addEventListener('click', ()=>{ showMain('students'); document.getElementById('stu-name').focus(); });
+    document.getElementById('emp-view-wait').addEventListener('click', ()=>{ showMain('waitlist'); });
+    document.getElementById('guest-view-courses').addEventListener('click', ()=>{ showMain('courses'); });
+    document.getElementById('btn-back-main').addEventListener('click', ()=>{ showView('login') });
+    document.querySelectorAll('[data-view]').forEach(t=>t.addEventListener('click', ()=>{ document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active')); t.classList.add('active'); const v=t.getAttribute('data-view'); showView(v); }));
+    function showView(v){ document.querySelectorAll('.view').forEach(x=>x.style.display='none'); const el=document.getElementById('view-'+v); if(el) el.style.display='block'; }
+    document.querySelectorAll('#main-tabs .tab').forEach(t=>t.addEventListener('click', ()=>{ document.querySelectorAll('#main-tabs .tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); showMain(t.getAttribute('data-main')); }));
+    function showMain(name){ document.querySelectorAll('.panel').forEach(p=>p.style.display='none'); const panel=document.getElementById('panel-'+name); if(panel) panel.style.display='block'; }
+    document.getElementById('export-data').addEventListener('click', ()=>{
+      const payload = {courses:load(LS.COURSES), employees:load(LS.EMPLOYEES), students:load(LS.STUDENTS), waitlist:load(LS.WAITLIST)};
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='se_data.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('import-data').addEventListener('click', ()=>document.getElementById('file-input').click());
+    document.getElementById('file-input').addEventListener('change', (e)=>{
+      const f=e.target.files[0]; if(!f) return; const reader=new FileReader(); reader.onload=ev=>{
+        try{ const data=JSON.parse(ev.target.result); if(data.courses) save(LS.COURSES,data.courses); if(data.employees) save(LS.EMPLOYEES,data.employees); if(data.students) save(LS.STUDENTS,data.students); if(data.waitlist) save(LS.WAITLIST,data.waitlist); renderAll(); alert('Imported data'); }catch(err){alert('Invalid file')}
+      }; reader.readAsText(f);
+    });
+    function renderAll(){ renderCourses(); renderEmployees(); renderStudents(); renderWaitlist(); }
+    renderAll();
+    window.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target && (e.target.tagName==='INPUT' || e.target.tagName==='SELECT')) e.preventDefault(); });
+  </script>
+</body>
+</html>
